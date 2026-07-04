@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Bible Verse Scramble</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&family=Noto+Sans+Tamil:wght@400;600&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Nunito',sans-serif;background:#f5f5f5;padding:10px;}
+.wrap{max-width:560px;margin:0 auto;}
+.hdr{background:linear-gradient(135deg,#E76D80,#c45a6a);border-radius:16px;padding:18px;text-align:center;margin-bottom:12px;position:relative;}
+.htitle{font-size:22px;font-weight:800;color:white;}
+.hsub{font-size:12px;color:rgba(255,255,255,0.9);margin-top:2px;}
+.ltog{position:absolute;top:12px;right:12px;display:flex;gap:4px;}
+.lbtn{background:rgba(255,255,255,0.25);border:1px solid rgba(255,255,255,0.5);color:white;font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;cursor:pointer;font-family:'Nunito',sans-serif;}
+.lbtn.on{background:white;color:#E76D80;}
+.card{background:white;border-radius:14px;padding:18px;box-shadow:0 2px 10px rgba(0,0,0,0.07);margin-bottom:10px;}
+.scr{display:none;}.scr.on{display:block;}
+.flbl{font-size:11px;font-weight:700;color:#aaa;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;}
+.btnp{width:100%;padding:13px;background:linear-gradient(135deg,#E76D80,#d45e70);color:white;font-family:'Nunito',sans-serif;font-size:15px;font-weight:700;border:none;border-radius:11px;cursor:pointer;margin-bottom:8px;}
+.btno{width:100%;padding:10px;background:white;color:#E76D80;font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;border:2px solid #E76D80;border-radius:10px;cursor:pointer;}
+.chapter-badge{background:linear-gradient(135deg,#E76D80,#c45a6a);color:white;font-size:13px;font-weight:700;padding:8px 16px;border-radius:20px;text-align:center;margin-bottom:14px;}
+.progress-dots{display:flex;gap:6px;justify-content:center;margin-bottom:14px;flex-wrap:wrap;}
+.dot{width:26px;height:26px;border-radius:50%;background:#f0f4f8;border:2px solid #e0e8f0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#999;}
+.dot.done{background:#4caf50;border-color:#4caf50;color:white;}
+.dot.current{background:#E76D80;border-color:#E76D80;color:white;}
+.ref-lbl{font-size:14px;font-weight:800;color:#E76D80;text-align:center;margin-bottom:12px;font-family:'Noto Sans Tamil','Nunito',sans-serif;}
+.answer-row{min-height:70px;background:#fafbfc;border:2px dashed #e0e8f0;border-radius:12px;padding:10px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;margin-bottom:16px;}
+.answer-row.wrong{border-color:#E76D80;background:#fff5f6;animation:shake 0.4s;}
+@keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-6px);}75%{transform:translateX(6px);}}
+.tile{background:#E76D80;color:white;padding:8px 12px;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;font-family:'Noto Sans Tamil','Nunito',sans-serif;box-shadow:0 2px 4px rgba(231,109,128,0.3);transition:transform 0.1s;}
+.tile:active{transform:scale(0.95);}
+.pool-lbl{font-size:11px;font-weight:700;color:#aaa;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;}
+.pool-row{display:flex;flex-wrap:wrap;gap:6px;min-height:44px;}
+.pool-tile{background:#f0f4f8;color:#555;padding:8px 12px;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;font-family:'Noto Sans Tamil','Nunito',sans-serif;border:2px solid #e0e8f0;transition:transform 0.1s;}
+.pool-tile:active{transform:scale(0.95);}
+.action-row{display:flex;gap:8px;margin-top:14px;}
+.action-row .btnp,.action-row .btno{margin:0;flex:1;}
+.feedback{text-align:center;font-size:13px;font-weight:700;margin-top:10px;min-height:18px;}
+.feedback.correct{color:#2e7d32;}
+.feedback.wrong{color:#E76D80;}
+.remoji{font-size:52px;text-align:center;margin-bottom:6px;}
+.rtit{font-size:21px;font-weight:800;color:#333;text-align:center;}
+.rsc{font-size:38px;font-weight:800;color:#E76D80;text-align:center;margin:8px 0 3px;}
+.rsb{text-align:center;color:#aaa;font-size:12px;margin-bottom:12px;}
+.rv{background:#fff0f2;border:2px solid #ffd0d8;border-radius:11px;padding:12px;font-size:12px;color:#888;line-height:1.6;text-align:center;font-style:italic;margin-bottom:12px;font-family:'Noto Sans Tamil','Nunito',sans-serif;}
+.name-input{width:100%;padding:11px 14px;border:2px solid #eee;border-radius:10px;font-size:15px;font-family:'Nunito',sans-serif;outline:none;margin-bottom:4px;}
+.name-input:focus{border-color:#E76D80;}
+.errmsg{color:#E76D80;font-size:12px;text-align:center;margin-top:4px;margin-bottom:8px;display:none;}
+.errmsg.show{display:block;}
+.lbtit{font-size:18px;font-weight:800;color:#333;text-align:center;margin-bottom:3px;}
+.lbsub{font-size:12px;color:#aaa;text-align:center;margin-bottom:14px;}
+.lblist{display:flex;flex-direction:column;gap:6px;max-height:320px;overflow-y:auto;margin-bottom:12px;}
+.lbitem{display:flex;align-items:center;gap:10px;padding:9px 11px;background:#f8f9fa;border-radius:10px;border:2px solid #eee;}
+.lbrank{font-size:14px;font-weight:800;width:24px;text-align:center;flex-shrink:0;}
+.lbname{flex:1;font-weight:700;font-size:13px;}
+.lbmeta{font-size:10px;color:#aaa;}
+.lbscore{font-weight:800;font-size:14px;color:#E76D80;}
+.lbempty{text-align:center;color:#aaa;padding:20px;font-size:13px;}
+.btn-reveal{width:100%;padding:9px;background:transparent;color:#bbb;font-family:'Nunito',sans-serif;font-size:12px;font-weight:600;border:none;text-decoration:underline;cursor:pointer;margin-top:8px;}
+.reveal-text{display:none;background:#f0f4f8;border-radius:10px;padding:12px;font-size:13px;color:#555;text-align:center;line-height:1.6;margin-top:10px;font-family:'Noto Sans Tamil','Nunito',sans-serif;}
+.reveal-text.show{display:block;}
+
+
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="hdr">
+  <div class="ltog">
+    <button class="lbtn on" id="ben">EN</button>
+    <button class="lbtn" id="bta">&#2980;</button>
+  </div>
+  <div class="htitle" id="htitle">VERSE SCRAMBLE</div>
+  <div class="hsub" id="hsub">Put the Verse Back in Order</div>
+</div>
+
+<div class="card scr on" id="scr-start">
+  <div class="flbl" id="lbl-name">Your Name</div>
+  <input class="name-input" id="pname" type="text" maxlength="24"/>
+  <div class="flbl" id="lbl-choose" style="margin-top:14px;">Choose a Chapter</div>
+  <button class="btnp" id="btn-start">Psalm 23</button>
+  <button class="btno" id="btn-lb">&#127942; Leaderboard</button>
+  <div class="errmsg" id="errmsg"></div>
+  <div style="text-align:center;padding:10px;color:#bbb;font-weight:600;font-size:12px;" id="lbl-more">More chapters coming soon</div>
+</div>
+
+<div class="scr" id="scr-game">
+  <div class="card">
+    <div class="chapter-badge" id="chapter-badge">Psalm 23</div>
+    <div class="progress-dots" id="progress-dots"></div>
+    <div class="ref-lbl" id="ref-lbl">Psalm 23:1</div>
+    <div class="answer-row" id="answer-row"></div>
+    <div class="pool-lbl" id="pool-lbl">Tap the words in order</div>
+    <div class="pool-row" id="pool-row"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="reveal-text" id="reveal-text"></div>
+    <div class="action-row">
+      <button class="btno" id="btn-reset">Clear</button>
+      <button class="btnp" id="btn-check">Check</button>
+    </div>
+    <button class="btn-reveal" id="btn-reveal">Reveal Answer</button>
+  </div>
+</div>
+
+<div class="card scr" id="scr-lb">
+  <div class="lbtit" id="lbl-lb-title">&#127942; Leaderboard</div>
+  <div class="lbsub" id="lbl-lb-sub">Top Verse Masters</div>
+  <div class="lblist" id="lb-list"><div class="lbempty">No scores yet!</div></div>
+  <button class="btno" id="btn-lb-back">&#8592; Back</button>
+</div>
+
+<div class="card scr" id="scr-result">
+  <div class="remoji" id="res-emoji">&#127881;</div>
+  <div class="rtit" id="res-title">Chapter Complete!</div>
+  <div class="rsc" id="res-score">0 pts</div>
+  <div class="rsb" id="res-sub"></div>
+  <div class="rv" id="res-verse"></div>
+  <button class="btnp" id="btn-again">Play Again</button>
+</div>
+
+</div>
+
+<script>
+
+// ── VERSE DATA ────────────────────────────────────────────────────────────
+// English and Tamil are separate, independently-sourced verse sets (Psalm 23),
+// exactly as confirmed by the site owner. No forced word-for-word alignment.
+var CHAPTERS = {
+  en: {
+    title: "Psalm 23",
+    verses: [
+      {ref:"Psalm 23:1", text:"The Lord is my shepherd; I shall not want."},
+      {ref:"Psalm 23:2", text:"He maketh me to lie down in green pastures: he leadeth me beside the still waters."},
+      {ref:"Psalm 23:3", text:"He restoreth my soul: he leadeth me in the paths of righteousness for his name's sake."},
+      {ref:"Psalm 23:4", text:"Yea, though I walk through the valley of the shadow of death, I will fear no evil: for thou art with me; thy rod and thy staff they comfort me."},
+      {ref:"Psalm 23:5", text:"Thou preparest a table before me in the presence of mine enemies: thou anointest my head with oil; my cup runneth over."},
+      {ref:"Psalm 23:6", text:"Surely goodness and mercy shall follow me all the days of my life: and I will dwell in the house of the Lord for ever."}
+    ]
+  },
+  ta: {
+    title: "\u0B9A\u0B99\u0BCD\u0B95\u0BC0\u0BA4\u0BAE\u0BCD 23",
+    verses: [
+      {ref:"\u0B9A\u0B99\u0BCD\u0B95\u0BC0\u0BA4\u0BAE\u0BCD 23:1", text:"\u0B95\u0BB0\u0BCD\u0BA4\u0BCD\u0BA4\u0BB0\u0BCD \u0B8E\u0BA9\u0BCD \u0BAE\u0BC7\u0BAF\u0BCD\u0BAA\u0BCD\u0BAA\u0BB0\u0BBE\u0BAF\u0BBF\u0BB0\u0BC1\u0B95\u0BCD\u0B95\u0BBF\u0BB1\u0BBE\u0BB0\u0BCD; \u0BA8\u0BBE\u0BA9\u0BCD \u0BA4\u0BBE\u0BB4\u0BCD\u0B9A\u0BCD\u0B9A\u0BBF\u0BAF\u0B9F\u0BC8\u0BAF\u0BC7\u0BA9\u0BCD."},
+      {ref:"\u0B9A\u0B99\u0BCD\u0B95\u0BC0\u0BA4\u0BAE\u0BCD 23:2", text:"\u0B85\u0BB5\u0BB0\u0BCD \u0B8E\u0BA9\u0BCD\u0BA9\u0BC8\u0BAA\u0BCD \u0BAA\u0BC1\u0BB2\u0BCD\u0BB2\u0BC1\u0BB3\u0BCD\u0BB3 \u0B87\u0B9F\u0B99\u0BCD\u0B95\u0BB3\u0BBF\u0BB2\u0BCD \u0BAE\u0BC7\u0BAF\u0BCD\u0BA4\u0BCD\u0BA4\u0BC1, \u0B85\u0BAE\u0BB0\u0BCD\u0BA8\u0BCD\u0BA4 \u0BA4\u0BA3\u0BCD\u0BA3\u0BC0\u0BB0\u0BCD\u0B95\u0BB3\u0BCD \u0B85\u0BA3\u0BCD\u0B9F\u0BC8\u0BAF\u0BBF\u0BB2\u0BCD \u0B8E\u0BA9\u0BCD\u0BA9\u0BC8\u0B95\u0BCD \u0B95\u0BCA\u0BA3\u0BCD\u0B9F\u0BC1\u0BAA\u0BCB\u0BAF\u0BCD \u0BB5\u0BBF\u0B9F\u0BC1\u0B95\u0BBF\u0BB1\u0BBE\u0BB0\u0BCD."},
+      {ref:"\u0B9A\u0B99\u0BCD\u0B95\u0BC0\u0BA4\u0BAE\u0BCD 23:3", text:"\u0B85\u0BB5\u0BB0\u0BCD \u0B8E\u0BA9\u0BCD \u0B86\u0BA4\u0BCD\u0BA4\u0BC1\u0BAE\u0BBE\u0BB5\u0BC8\u0BA4\u0BCD \u0BA4\u0BC7\u0BB1\u0BCD\u0BB1\u0BBF, \u0BA4\u0BAE\u0BCD\u0BAE\u0BC1\u0B9F\u0BC8\u0BAF \u0BA8\u0BBE\u0BAE\u0BA4\u0BCD\u0BA4\u0BBF\u0BA9\u0BBF\u0BAE\u0BBF\u0BA4\u0BCD\u0BA4\u0BAE\u0BCD \u0B8E\u0BA9\u0BCD\u0BA9\u0BC8 \u0BA8\u0BC0\u0BA4\u0BBF\u0BAF\u0BBF\u0BA9\u0BCD \u0BAA\u0BBE\u0BA4\u0BC8\u0B95\u0BB3\u0BBF\u0BB2\u0BCD \u0BA8\u0B9F\u0BA4\u0BCD\u0BA4\u0BC1\u0B95\u0BBF\u0BB1\u0BBE\u0BB0\u0BCD."},
+      {ref:"\u0B9A\u0B99\u0BCD\u0B95\u0BC0\u0BA4\u0BAE\u0BCD 23:4", text:"\u0BA8\u0BBE\u0BA9\u0BCD \u0BAE\u0BB0\u0BA3 \u0B87\u0BB0\u0BC1\u0BB3\u0BBF\u0BA9\u0BCD \u0BAA\u0BB3\u0BCD\u0BB3\u0BA4\u0BCD\u0BA4\u0BBE\u0B95\u0BCD\u0B95\u0BBF\u0BB2\u0BC7 \u0BA8\u0B9F\u0BA8\u0BCD\u0BA4\u0BBE\u0BB2\u0BC1\u0BAE\u0BCD \u0BAA\u0BCA\u0BB2\u0BCD\u0BB2\u0BBE\u0BAA\u0BCD\u0BAA\u0BC1\u0B95\u0BCD\u0B95\u0BC1\u0BAA\u0BCD \u0BAA\u0BAF\u0BAA\u0BCD\u0BAA\u0B9F\u0BC7\u0BA9\u0BCD; \u0BA4\u0BC7\u0BB5\u0BB0\u0BC0\u0BB0\u0BCD \u0B8E\u0BA9\u0BCD\u0BA9\u0BCB\u0B9F\u0BC7\u0B95\u0BC2\u0B9F \u0B87\u0BB0\u0BC1\u0B95\u0BCD\u0B95\u0BBF\u0BB1\u0BC0\u0BB0\u0BCD; \u0B89\u0BAE\u0BA4\u0BC1 \u0B95\u0BCB\u0BB2\u0BC1\u0BAE\u0BCD \u0B89\u0BAE\u0BA4\u0BC1 \u0BA4\u0B9F\u0BBF\u0BAF\u0BC1\u0BAE\u0BCD \u0B8E\u0BA9\u0BCD\u0BA9\u0BC8\u0BA4\u0BCD \u0BA4\u0BC7\u0BB1\u0BCD\u0BB1\u0BC1\u0BAE\u0BCD."},
+      {ref:"\u0B9A\u0B99\u0BCD\u0B95\u0BC0\u0BA4\u0BAE\u0BCD 23:5", text:"\u0B8E\u0BA9\u0BCD \u0B9A\u0BA4\u0BCD\u0BA4\u0BC1\u0BB0\u0BC1\u0B95\u0BCD\u0B95\u0BB3\u0BC1\u0B95\u0BCD\u0B95\u0BC1 \u0BAE\u0BC1\u0BA9\u0BCD\u0BAA\u0BBE\u0B95 \u0BA8\u0BC0\u0BB0\u0BCD \u0B8E\u0BA9\u0B95\u0BCD\u0B95\u0BC1 \u0B92\u0BB0\u0BC1 \u0BAA\u0BA8\u0BCD\u0BA4\u0BBF\u0BAF\u0BC8 \u0B86\u0BAF\u0BA4\u0BCD\u0BA4\u0BAA\u0BCD\u0BAA\u0B9F\u0BC1\u0BA4\u0BCD\u0BA4\u0BBF, \u0B8E\u0BA9\u0BCD \u0BA4\u0BB2\u0BC8\u0BAF\u0BC8 \u0B8E\u0BA3\u0BCD\u0BA3\u0BC6\u0BAF\u0BBE\u0BB2\u0BCD \u0B85\u0BAA\u0BBF\u0BB7\u0BC7\u0B95\u0BAE\u0BCD\u0BAA\u0BA3\u0BCD\u0BA3\u0BC1\u0B95\u0BBF\u0BB1\u0BC0\u0BB0\u0BCD; \u0B8E\u0BA9\u0BCD \u0BAA\u0BBE\u0BA4\u0BCD\u0BA4\u0BBF\u0BB0\u0BAE\u0BCD \u0BA8\u0BBF\u0BB0\u0BAE\u0BCD\u0BAA\u0BBF \u0BB5\u0BB4\u0BBF\u0B95\u0BBF\u0BB1\u0BA4\u0BC1."},
+      {ref:"\u0B9A\u0B99\u0BCD\u0B95\u0BC0\u0BA4\u0BAE\u0BCD 23:6", text:"\u0B8E\u0BA9\u0BCD \u0B9C\u0BC0\u0BB5\u0BA9\u0BC1\u0BB3\u0BCD\u0BB3 \u0BA8\u0BBE\u0BB3\u0BC6\u0BB2\u0BCD\u0BB2\u0BBE\u0BAE\u0BCD \u0BA8\u0BA9\u0BCD\u0BAE\u0BC8\u0BAF\u0BC1\u0BAE\u0BCD \u0B95\u0BBF\u0BB0\u0BC1\u0BAA\u0BC8\u0BAF\u0BC1\u0BAE\u0BCD \u0B8E\u0BA9\u0BCD\u0BA9\u0BC8\u0BA4\u0BCD \u0BA4\u0BCA\u0B9F\u0BB0\u0BC1\u0BAE\u0BCD; \u0BA8\u0BBE\u0BA9\u0BCD \u0B95\u0BB0\u0BCD\u0BA4\u0BCD\u0BA4\u0BB0\u0BC1\u0B9F\u0BC8\u0BAF \u0BB5\u0BC0\u0B9F\u0BCD\u0B9F\u0BBF\u0BB2\u0BC7 \u0BA8\u0BC0\u0B9F\u0BBF\u0BA4\u0BCD\u0BA4 \u0BA8\u0BBE\u0B9F\u0BCD\u0B95\u0BB3\u0BBE\u0BAF\u0BCD \u0BA8\u0BBF\u0BB2\u0BC8\u0BA4\u0BCD\u0BA4\u0BBF\u0BB0\u0BC1\u0BAA\u0BCD\u0BAA\u0BC7\u0BA9\u0BCD."}
+    ]
+  }
+};
+
+var LABELS = {
+  en: {
+    htitle:"VERSE SCRAMBLE", hsub:"Put the Verse Back in Order",
+    choose:"Choose a Chapter", more:"More chapters coming soon",
+    pool:"Tap the words in order", clear:"Clear", check:"Check",
+    again:"Play Again", correctMsg:"Correct!", wrongMsg:"Try again",
+    completeTitle:"Chapter Complete!"
+  },
+  ta: {
+    htitle:"\u0BB5\u0BBE\u0BB0\u0BCD\u0BA4\u0BCD\u0BA4\u0BC8 \u0B95\u0BB2\u0BC8\u0BAA\u0BCD\u0BAA\u0BC1", hsub:"\u0BB5\u0B9A\u0BA9\u0BA4\u0BCD\u0BA4\u0BC8 \u0B9A\u0BB0\u0BBF\u0BAF\u0BBE\u0BA9 \u0BB5\u0BB0\u0BBF\u0B9A\u0BC8\u0BAF\u0BBF\u0BB2\u0BCD \u0BB5\u0BC8\u0BAF\u0BC1\u0B99\u0BCD\u0B95\u0BB3\u0BCD",
+    choose:"\u0B92\u0BB0\u0BC1 \u0B85\u0BA4\u0BBF\u0B95\u0BBE\u0BB0\u0BA4\u0BCD\u0BA4\u0BC8 \u0BA4\u0BC7\u0BB0\u0BCD\u0BA8\u0BCD\u0BA4\u0BC6\u0B9F\u0BC1\u0B99\u0BCD\u0B95\u0BB3\u0BCD", more:"\u0BAE\u0BC7\u0BB2\u0BC1\u0BAE\u0BCD \u0B85\u0BA4\u0BBF\u0B95\u0BBE\u0BB0\u0B99\u0BCD\u0B95\u0BB3\u0BCD \u0BB5\u0BBF\u0BB0\u0BC8\u0BB5\u0BBF\u0BB2\u0BCD",
+    pool:"\u0BB5\u0BBE\u0BB0\u0BCD\u0BA4\u0BCD\u0BA4\u0BC8\u0B95\u0BB3\u0BC8 \u0BB5\u0BB0\u0BBF\u0B9A\u0BC8\u0BAF\u0BBE\u0B95 \u0BA4\u0B9F\u0BCD\u0B9F\u0BB5\u0BC1\u0BAE\u0BCD", clear:"\u0B85\u0BB4\u0BBF", check:"\u0B9A\u0BB0\u0BBF\u0BAA\u0BBE\u0BB0\u0BCD",
+    again:"\u0BAE\u0BC0\u0BA3\u0BCD\u0B9F\u0BC1\u0BAE\u0BCD \u0BB5\u0BBF\u0BB3\u0BC8\u0BAF\u0BBE\u0B9F\u0BC1", correctMsg:"\u0B9A\u0BB0\u0BBF\u0BAF\u0BBE\u0B95 \u0B9A\u0BC6\u0BAF\u0BCD\u0BA4\u0BC0\u0BB0\u0BCD\u0B95\u0BB3\u0BCD!", wrongMsg:"\u0BAE\u0BC0\u0BA3\u0BCD\u0B9F\u0BC1\u0BAE\u0BCD \u0BAE\u0BC1\u0BAF\u0BB1\u0BCD\u0B9A\u0BBF\u0B95\u0BCD\u0B95\u0BB5\u0BC1\u0BAE\u0BCD",
+    completeTitle:"\u0B85\u0BA4\u0BBF\u0B95\u0BBE\u0BB0\u0BAE\u0BCD \u0BAE\u0BC1\u0B9F\u0BBF\u0BA8\u0BCD\u0BA4\u0BA4\u0BC1!"
+  }
+};
+
+// ── STATE ─────────────────────────────────────────────────────────────────
+var lang = "en";
+var pname = "";
+var verseIdx = 0;
+var poolTiles = [];   // array of {word, id}
+var answerTiles = []; // array of {word, id} in the order placed
+var score = 0;
+var correctCount = 0;
+
+function g(id){ return document.getElementById(id); }
+
+function showScreen(id){
+  ["scr-start","scr-game","scr-result","scr-lb"].forEach(function(s){
+    g(s).className = "card scr" + (s===id?" on":"");
+  });
+}
+
+function setLang(l){
+  lang = l;
+  g("ben").className = "lbtn"+(l==="en"?" on":"");
+  g("bta").className = "lbtn"+(l==="ta"?" on":"");
+  var t = LABELS[l];
+  g("htitle").textContent = t.htitle;
+  g("hsub").textContent = t.hsub;
+  g("lbl-choose").textContent = t.choose;
+  g("btn-start").textContent = CHAPTERS[l].title;
+  g("lbl-more").textContent = t.more;
+  g("pool-lbl").textContent = t.pool;
+  g("btn-reset").textContent = t.clear;
+  g("btn-check").textContent = t.check;
+  g("btn-again").textContent = t.again;
+  g("chapter-badge").textContent = CHAPTERS[l].title;
+  if(g("scr-game").classList.contains("on")){
+    renderVerse();
+  }
+}
+
+function shuffle(arr){
+  var a = arr.slice();
+  for(var i=a.length-1;i>0;i--){
+    var j = Math.floor(Math.random()*(i+1));
+    var tmp=a[i]; a[i]=a[j]; a[j]=tmp;
+  }
+  return a;
+}
+
+function startGame(){
+  pname = g("pname").value.trim();
+  var err = g("errmsg");
+  if(!pname){
+    err.textContent = (lang==="en") ? "Please enter your name!" : "\u0B89\u0B99\u0BCD\u0B95\u0BB3\u0BCD \u0BAA\u0BC6\u0BAF\u0BB0\u0BC8 \u0B89\u0BB3\u0BCD\u0BB3\u0BBF\u0B9F\u0BB5\u0BC1\u0BAE\u0BCD!";
+    err.className = "errmsg show";
+    return;
+  }
+  err.className = "errmsg";
+  verseIdx = 0;
+  score = 0;
+  correctCount = 0;
+  showScreen("scr-game");
+  renderProgressDots();
+  renderVerse();
+}
+
+function renderProgressDots(){
+  var wrap = g("progress-dots");
+  wrap.innerHTML = "";
+  var total = CHAPTERS[lang].verses.length;
+  for(var i=0;i<total;i++){
+    var d = document.createElement("div");
+    d.className = "dot" + (i<verseIdx?" done":i===verseIdx?" current":"");
+    d.textContent = (i+1);
+    wrap.appendChild(d);
+  }
+}
+
+function renderVerse(){
+  var verse = CHAPTERS[lang].verses[verseIdx];
+  g("ref-lbl").textContent = verse.ref;
+  var words = verse.text.split(" ").filter(function(w){ return w.length > 0; });
+  var shuffled = shuffle(words);
+  // Guard against a shuffle that happens to be already-correct order (only matters for very short verses)
+  var attempts = 0;
+  while(attempts < 10 && words.length > 1 && shuffled.join(" ") === words.join(" ")){
+    shuffled = shuffle(words);
+    attempts++;
+  }
+  poolTiles = shuffled.map(function(w,i){ return {word:w, id:"p"+i}; });
+  answerTiles = [];
+  renderProgressDots();
+  renderTiles();
+  g("feedback").textContent = "";
+  g("feedback").className = "feedback";
+  g("answer-row").className = "answer-row";
+  g("reveal-text").className = "reveal-text";
+  g("reveal-text").textContent = "";
+}
+
+function renderTiles(){
+  var pool = g("pool-row");
+  var ans = g("answer-row");
+  pool.innerHTML = "";
+  ans.innerHTML = "";
+  poolTiles.forEach(function(t){
+    var el = document.createElement("div");
+    el.className = "pool-tile";
+    el.textContent = t.word;
+    el.onclick = function(){ moveToAnswer(t.id); };
+    pool.appendChild(el);
+  });
+  answerTiles.forEach(function(t){
+    var el = document.createElement("div");
+    el.className = "tile";
+    el.textContent = t.word;
+    el.onclick = function(){ moveToPool(t.id); };
+    ans.appendChild(el);
+  });
+}
+
+function moveToAnswer(id){
+  var idx = -1;
+  for(var i=0;i<poolTiles.length;i++){ if(poolTiles[i].id===id){ idx=i; break; } }
+  if(idx===-1) return;
+  var tile = poolTiles.splice(idx,1)[0];
+  answerTiles.push(tile);
+  renderTiles();
+}
+
+function moveToPool(id){
+  var idx = -1;
+  for(var i=0;i<answerTiles.length;i++){ if(answerTiles[i].id===id){ idx=i; break; } }
+  if(idx===-1) return;
+  var tile = answerTiles.splice(idx,1)[0];
+  poolTiles.push(tile);
+  renderTiles();
+}
+
+function checkAnswer(){
+  var verse = CHAPTERS[lang].verses[verseIdx];
+  var correctWords = verse.text.split(" ").filter(function(w){ return w.length>0; });
+  var builtWords = answerTiles.map(function(t){ return t.word; });
+  var isCorrect = builtWords.length === correctWords.length &&
+    builtWords.every(function(w,i){ return w === correctWords[i]; });
+
+  var fb = g("feedback");
+  var row = g("answer-row");
+  if(isCorrect){
+    fb.textContent = LABELS[lang].correctMsg;
+    fb.className = "feedback correct";
+    row.className = "answer-row";
+    correctCount++;
+    score += 100;
+    setTimeout(nextVerse, 900);
+  } else {
+    fb.textContent = LABELS[lang].wrongMsg;
+    fb.className = "feedback wrong";
+    row.className = "answer-row wrong";
+    setTimeout(function(){ row.className = "answer-row"; }, 400);
+  }
+}
+
+function revealAnswer(){
+  var verse = CHAPTERS[lang].verses[verseIdx];
+  var rt = g("reveal-text");
+  rt.textContent = verse.text;
+  rt.className = "reveal-text show";
+  g("feedback").textContent = "";
+  g("feedback").className = "feedback";
+  // No score awarded for this verse; count it as attempted but not correct.
+  setTimeout(nextVerse, 1800);
+}
+
+function resetAnswer(){
+  var verse = CHAPTERS[lang].verses[verseIdx];
+  var words = verse.text.split(" ").filter(function(w){ return w.length>0; });
+  var allTiles = poolTiles.concat(answerTiles);
+  // Rebuild pool in a fresh shuffle, keep tile identity simple by word+index
+  poolTiles = shuffle(allTiles);
+  answerTiles = [];
+  renderTiles();
+  g("feedback").textContent = "";
+  g("feedback").className = "feedback";
+}
+
+function nextVerse(){
+  verseIdx++;
+  if(verseIdx >= CHAPTERS[lang].verses.length){
+    endChapter();
+  } else {
+    renderVerse();
+  }
+}
+
+function endChapter(){
+  showScreen("scr-result");
+  var total = CHAPTERS[lang].verses.length;
+  g("res-emoji").textContent = "\uD83C\uDF89";
+  g("res-title").textContent = LABELS[lang].completeTitle;
+  g("res-score").textContent = score + " pts";
+  g("res-sub").textContent = correctCount + " / " + total;
+  g("res-verse").textContent = CHAPTERS[lang].verses[0].text;
+  saveScore();
+}
+
+function saveScore(){
+  try{
+    var sc = JSON.parse(localStorage.getItem("vscramble")||"[]");
+    sc.push({
+      name: pname,
+      score: score,
+      correct: correctCount,
+      total: CHAPTERS[lang].verses.length,
+      chapter: CHAPTERS[lang].title,
+      lang: lang,
+      date: new Date().toLocaleDateString()
+    });
+    sc.sort(function(a,b){ return b.score - a.score; });
+    localStorage.setItem("vscramble", JSON.stringify(sc.slice(0,100)));
+  }catch(e){}
+}
+
+function showLeaderboard(){
+  showScreen("scr-lb");
+  var list = g("lb-list");
+  var scores = [];
+  try{ scores = JSON.parse(localStorage.getItem("vscramble")||"[]"); }catch(e){ scores = []; }
+  if(!scores.length){
+    list.innerHTML = "<div class=\"lbempty\">No scores yet. Be the first!</div>";
+    return;
+  }
+  var medals = ["\uD83E\uDD47","\uD83E\uDD48","\uD83E\uDD49"];
+  list.innerHTML = scores.slice(0,20).map(function(s,i){
+    return "<div class=\"lbitem\"><div class=\"lbrank\">" + (medals[i]||(i+1)) + "</div>"
+      + "<div style=\"flex:1\"><div class=\"lbname\">" + s.name + "</div>"
+      + "<div class=\"lbmeta\">" + s.correct + "/" + s.total + " \u00B7 " + s.chapter + " \u00B7 " + s.date + "</div></div>"
+      + "<div class=\"lbscore\">" + s.score + "</div></div>";
+  }).join("");
+}
+
+// ── WIRE BUTTONS ──────────────────────────────────────────────────────────
+g("ben").onclick = function(){ setLang("en"); };
+g("bta").onclick = function(){ setLang("ta"); };
+g("btn-start").onclick = startGame;
+g("btn-check").onclick = checkAnswer;
+g("btn-reset").onclick = resetAnswer;
+g("btn-reveal").onclick = revealAnswer;
+g("btn-again").onclick = function(){ showScreen("scr-start"); };
+g("btn-lb").onclick = showLeaderboard;
+g("btn-lb-back").onclick = function(){ showScreen("scr-start"); };
+
+</script>
+</body>
+</html>
